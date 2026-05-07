@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Predicciones de Fútbol</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #ffffff;
+            color: #111827;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #d1d5db;
+        }
+
+        .tabs-container {
+            background: white;
+            border-bottom: 2px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tabs {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 0;
+        }
+
+        .tab-btn {
+            padding: 16px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: #111827;
+        }
+
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+        .button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #111827;
+            border: 2px solid #e5e7eb;
+            padding: 10px 16px;
+            width: auto;
+        }
+
+        .btn-secondary:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .btn-secondary.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .section-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #111827;
+        }
+
+        .results-container {
+            background: #f9fafb;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-top: 30px;
+        }
+
+        .match-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #111827;
+        }
+
+        .charts-section {
+            margin-bottom: 40px;
+        }
+
+        .charts-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #374151;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .donut-svg {
+            width: 130px;
+            height: 130px;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .percentage {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+        }
+
+        .label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .top5-container {
+            margin: 20px 0;
+        }
+
+        .top5-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .top5-score {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .top5-prob-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            text-align: right;
+        }
+
+        .top5-prob-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .league-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .league-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .league-card:hover {
+            border-color: #2563eb;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+        }
+
+        .league-card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #111827;
+        }
+
+        .league-section {
+            margin-bottom: 15px;
+        }
+
+        .league-section label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        .league-section textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            min-height: 80px;
+            margin-bottom: 8px;
+        }
+
+        .league-section button {
+            width: 100%;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #f9fafb;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+        }
+
+        .empty-state-text {
+            font-size: 1.125rem;
+            color: #6b7280;
+        }
+
+        .cupon-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .cupon-item:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .cupon-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .cupon-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .cupon-subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0;
+        }
+
+        .delete-btn:hover {
+            color: #b91c1c;
+        }
+
+        .cupon-badges {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .badge-fulltime {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .badge-over {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+
+        .badge-btts {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .header-with-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .loaded-badge {
+            color: #16a34a;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.875rem;
+            }
+
+            .tab-btn {
+                padding: 12px 16px;
+                font-size: 0.875rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-with-button {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚽ Calculadora de Predicciones de Fútbol</h1>
+        <p>Análisis estadístico avanzado con Poisson</p>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="calculator">📊 Calculadora</button>
+            <button class="tab-btn" data-tab="leagues">🏆 Ligas</button>
+            <button class="tab-btn" data-tab="cupones">✅ Cupones Listos</button>
+            <button class="tab-btn" data-tab="filter">🔍 Filtro</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- CALCULADORA -->
+        <div id="calculator" class="tab-content active">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Liga</label>
+                    <select id="leagueSelect">
+                        <option value="">Selecciona una liga</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Equipo Local</label>
+                    <select id="localSelect" disabled>
+                        <option value="">Selecciona local</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Equipo Visitante</label>
+                    <select id="visitantSelect" disabled>
+                        <option value="">Selecciona visitante</option>
+                    </select>
+                </div>
+            </div>
+            <button class="button btn-primary" id="calculateBtn">Calcular Predicción</button>
+            <div id="resultsContainer"></div>
+        </div>
+
+        <!-- LIGAS -->
+        <div id="leagues" class="tab-content">
+            <div class="header-with-button">
+                <h2 class="section-title">Gestionar Ligas</h2>
+                <button class="button btn-danger" id="clearDataBtn">🗑️ Limpiar Todos los Datos</button>
+            </div>
+            <div class="league-grid" id="leaguesGrid"></div>
+        </div>
+
+        <!-- CUPONES LISTOS -->
+        <div id="cupones" class="tab-content">
+            <h2 class="section-title">Cupones Listos <span id="cuponesCount">(0)</span></h2>
+            <div id="cuponesContainer"></div>
+        </div>
+
+        <!-- FILTRO -->
+        <div id="filter" class="tab-content">
+            <h2 class="section-title">Filtrar Cupones</h2>
+            <div class="filter-buttons" id="filterButtons"></div>
+            <div id="filteredContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FUNCIONES MATEMÁTICAS ====================
+        const poissonProbability = (lambda, k) => {
+            if (lambda === 0) return k === 0 ? 1 : 0;
+            const numerator = Math.pow(lambda, k) * Math.exp(-lambda);
+            let denominator = 1;
+            for (let i = 1; i <= k; i++) denominator *= i;
+            return numerator / denominator;
+        };
+
+        const calculateOdds = (lambda) => {
+            let over = {};
+            for (let threshold of [0.5, 1.5, 2.5, 3.5]) {
+                let prob = 0;
+                for (let goals = Math.ceil(threshold); goals <= 10; goals++) {
+                    prob += poissonProbability(lambda, goals);
+                }
+                over[threshold] = prob * 100;
+            }
+            return over;
+        };
+
+        const calculateBTTS = (localGoals, visitantGoals) => {
+            let bttsYes = 0;
+            for (let l = 1; l <= 10; l++) {
+                for (let v = 1; v <= 10; v++) {
+                    bttsYes += poissonProbability(localGoals, l) * poissonProbability(visitantGoals, v);
+                }
+            }
+            return { yes: bttsYes * 100, no: (1 - bttsYes) * 100 };
+        };
+
+        const calculate1X2 = (localGoals, visitantGoals) => {
+            let localWin = 0, draw = 0;
+            for (let l = 1; l <= 10; l++) {
+                for (let v = 0; v < l; v++) {
+                    localWin += poissonProbability(localGoals, l) * poissonProbability(visitantGoals, v);
+                }
+                draw += poissonProbability(localGoals, l) * poissonProbability(visitantGoals, l);
+            }
+            
+            let visitantWin = 0;
+            for (let v = 1; v <= 10; v++) {
+                for (let l = 0; l < v; l++) {
+                    visitantWin += poissonProbability(localGoals, l) * poissonProbability(visitantGoals, v);
+                }
+            }
+            
+            return { local: localWin * 100, draw: draw * 100, visitant: visitantWin * 100 };
+        };
+
+        const getTop5Scores = (localGoals, visitantGoals) => {
+            const scores = [];
+            for (let l = 0; l <= 6; l++) {
+                for (let v = 0; v <= 6; v++) {
+                    const prob = poissonProbability(localGoals, l) * poissonProbability(visitantGoals, v) * 100;
+                    scores.push({ local: l, visitant: v, prob });
+                }
+            }
+            return scores.sort((a, b) => b.prob - a.prob).slice(0, 5);
+        };
+
+        // ==================== COMPONENTE DONUT ====================
+        function createDonutChart(percentage, label) {
+            const getColor = (value) => {
+                if (value >= 60) return '#10b981';
+                if (value >= 40) return '#f59e0b';
+                return '#ef4444';
+            };
+
+            const color = getColor(percentage);
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+            const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+            return `
+                <div class="chart-item">
+                    <svg class="donut-svg" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="45" fill="none" stroke="#e5e7eb" stroke-width="15" />
+                        <circle
+                            cx="60"
+                            cy="60"
+                            r="45"
+                            fill="none"
+                            stroke="${color}"
+                            stroke-width="15"
+                            stroke-dasharray="${circumference}"
+                            stroke-dashoffset="${strokeDashoffset}"
+                            stroke-linecap="round"
+                            transform="rotate(-90 60 60)"
+                            style="transition: stroke-dashoffset 1s ease-out"
+                        />
+                        <text x="60" y="55" text-anchor="middle" class="percentage" font-size="18">
+                            ${percentage.toFixed(1)}%
+                        </text>
+                    </svg>
+                    <div class="label">${label}</div>
+                </div>
+            `;
+        }
+
+        // ==================== VARIABLES GLOBALES ====================
+        let leagues = {};
+        let cupones = [];
+        let selectedLeague = '';
+        let selectedLocal = '';
+        let selectedVisitant = '';
+        let activeFilter = null;
+
+        const leaguesList = [
+            '🇬🇧 England - Premier League',
+            '🇪🇸 Spain - La Liga',
+            '🇮🇹 Italy - Serie A',
+            '🇫🇷 France - Ligue 1',
+            '🇩🇪 Germany - Bundesliga',
+            '🇦🇷 Argentina - Liga Profesional',
+            '🇧🇷 Brazil - Serie A',
+            '🇵🇹 Portugal - Liga Portugal',
+            '🇳🇱 Netherlands - Eredivisie',
+            '🇧🇪 Belgium - Pro League',
+        ];
+
+        // ==================== CARGAR DATOS ====================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('leagues');
+                if (saved) leagues = JSON.parse(saved);
+                const savedCupones = localStorage.getItem('cupones');
+                if (savedCupones) cupones = JSON.parse(savedCupones);
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+
+        // ==================== GUARDAR DATOS ====================
+        function saveData() {
+            localStorage.setItem('leagues', JSON.stringify(leagues));
+            localStorage.setItem('cupones', JSON.stringify(cupones));
+        }
+
+        // ==================== TABS ====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+                document.getElementById(tab).classList.add('active');
+                btn.classList.add('active');
+                
+                if (tab === 'leagues') renderLeaguesTab();
+                if (tab === 'cupones') renderCuponesTab();
+                if (tab === 'filter') renderFilterTab();
+            });
+        });
+
+        // ==================== CALCULADORA ====================
+        document.getElementById('leagueSelect').addEventListener('change', (e) => {
+            selectedLeague = e.target.value;
+            selectedLocal = '';
+            selectedVisitant = '';
+            updateTeamSelects();
+        });
+
+        document.getElementById('localSelect').addEventListener('change', (e) => {
+            selectedLocal = e.target.value;
+        });
+
+        document.getElementById('visitantSelect').addEventListener('change', (e) => {
+            selectedVisitant = e.target.value;
+        });
+
+        function updateTeamSelects() {
+            const leagueSelect = document.getElementById('leagueSelect');
+            const localSelect = document.getElementById('localSelect');
+            const visitantSelect = document.getElementById('visitantSelect');
+
+            leagueSelect.innerHTML = '<option value="">Selecciona una liga</option>';
+            Object.keys(leagues).forEach(league => {
+                const option = document.createElement('option');
+                option.value = league;
+                option.textContent = league;
+                leagueSelect.appendChild(option);
+            });
+
+            localSelect.innerHTML = '<option value="">Selecciona local</option>';
+            visitantSelect.innerHTML = '<option value="">Selecciona visitante</option>';
+
+            if (selectedLeague && leagues[selectedLeague]) {
+                leagues[selectedLeague].local.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team.name;
+                    option.textContent = team.name;
+                    localSelect.appendChild(option);
+                });
+
+                leagues[selectedLeague].visitant.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team.name;
+                    option.textContent = team.name;
+                    visitantSelect.appendChild(option);
+                });
+
+                localSelect.disabled = false;
+                visitantSelect.disabled = false;
+            } else {
+                localSelect.disabled = true;
+                visitantSelect.disabled = true;
+            }
+        }
+
+        document.getElementById('calculateBtn').addEventListener('click', () => {
+            if (!selectedLeague || !selectedLocal || !selectedVisitant) {
+                alert('Selecciona liga, equipo local y visitante');
+                return;
+            }
+
+            const leagueData = leagues[selectedLeague];
+            const local = leagueData.local.find(t => t.name === selectedLocal);
+            const visitant = leagueData.visitant.find(t => t.name === selectedVisitant);
+
+            if (!local || !visitant) {
+                alert('Equipo no encontrado');
+                return;
+            }
+
+            const localAvgFor = local.goalsFor / local.played;
+            const localAvgAgainst = local.goalsAgainst / local.played;
+            const visitantAvgFor = visitant.goalsFor / visitant.played;
+            const visitantAvgAgainst = visitant.goalsAgainst / visitant.played;
+
+            const leagueAvgFor = leagueData.local.reduce((sum, t) => sum + t.goalsFor / t.played, 0) / leagueData.local.length;
+            const leagueAvgAgainst = leagueData.local.reduce((sum, t) => sum + t.goalsAgainst / t.played, 0) / leagueData.local.length;
+            const leagueAvgForV = leagueData.visitant.reduce((sum, t) => sum + t.goalsFor / t.played, 0) / leagueData.visitant.length;
+            const leagueAvgAgainstV = leagueData.visitant.reduce((sum, t) => sum + t.goalsAgainst / t.played, 0) / leagueData.visitant.length;
+
+            const localAttack = localAvgFor / leagueAvgFor;
+            const localDefense = localAvgAgainst / leagueAvgAgainst;
+            const visitantAttack = visitantAvgFor / leagueAvgForV;
+            const visitantDefense = visitantAvgAgainst / leagueAvgAgainstV;
+
+            const localExpected = localAttack * visitantDefense * leagueAvgFor;
+            const visitantExpected = visitantAttack * localDefense * leagueAvgForV;
+
+            const odds1X2 = calculate1X2(localExpected, visitantExpected);
+            const overOdds = calculateOdds(localExpected + visitantExpected);
+            const btts = calculateBTTS(localExpected, visitantExpected);
+            const localOver05 = calculateOdds(localExpected)[0.5];
+            const visitantOver05 = calculateOdds(visitantExpected)[0.5];
+            const top5 = getTop5Scores(localExpected, visitantExpected);
+
+            const calculation = {
+                local: selectedLocal,
+                visitant: selectedVisitant,
+                league: selectedLeague,
+                odds1X2,
+                overOdds,
+                btts,
+                localOver05,
+                visitantOver05,
+                top5
+            };
+
+            renderResults(calculation);
+        });
+
+        function renderResults(calc) {
+            const html = `
+                <div class="results-container">
+                    <h2 class="match-title">${calc.local} vs ${calc.visitant}</h2>
+
+                    <div class="charts-section">
+                        <h3 class="charts-section-title">Resultado Final (1X2)</h3>
+                        <div class="charts-grid">
+                            ${createDonutChart(calc.odds1X2.local, 'Gana Local')}
+                            ${createDonutChart(calc.odds1X2.draw, 'Empate')}
+                            ${createDonutChart(calc.odds1X2.visitant, 'Gana Visitante')}
+                        </div>
+                    </div>
+
+                    <div class="charts-section">
+                        <h3 class="charts-section-title">Over/Under Totales</h3>
+                        <div class="charts-grid">
+                            ${createDonutChart(calc.overOdds[0.5], 'Over 0.5')}
+                            ${createDonutChart(calc.overOdds[1.5], 'Over 1.5')}
+                            ${createDonutChart(calc.overOdds[2.5], 'Over 2.5')}
+                            ${createDonutChart(calc.overOdds[3.5], 'Over 3.5')}
+                        </div>
+                    </div>
+
+                    <div class="charts-section">
+                        <h3 class="charts-section-title">Ambos Marcan</h3>
+                        <div class="charts-grid">
+                            ${createDonutChart(calc.btts.yes, 'BTTS Sí')}
+                            ${createDonutChart(calc.btts.no, 'BTTS No')}
+                        </div>
+                    </div>
+
+                    <div class="charts-section">
+                        <h3 class="charts-section-title">Goles Individuales Over 0.5</h3>
+                        <div class="charts-grid">
+                            ${createDonutChart(calc.localOver05, calc.local + ' Over 0.5')}
+                            ${createDonutChart(calc.visitantOver05, calc.visitant + ' Over 0.5')}
+                        </div>
+                    </div>
+
+                    <div class="charts-section">
+                        <h3 class="charts-section-title">Top 5 Resultados Más Probables</h3>
+                        <div class="top5-container">
+                            ${calc.top5.map(score => `
+                                <div class="top5-item">
+                                    <span class="top5-score">${score.local} - ${score.visitant}</span>
+                                    <div>
+                                        <div class="top5-prob-value">${score.prob.toFixed(2)}%</div>
+                                        <div class="top5-prob-label">Probabilidad</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button class="button btn-success" onclick="importToCupones('${calc.local}', '${calc.visitant}', '${calc.league}', ${JSON.stringify(calc.odds1X2).replace(/"/g, '&quot;')}, ${JSON.stringify(calc.overOdds).replace(/"/g, '&quot;')}, ${JSON.stringify(calc.btts).replace(/"/g, '&quot;')}, ${calc.localOver05}, ${calc.visitantOver05}, ${JSON.stringify(calc.top5).replace(/"/g, '&quot;')})">⬇️ Importar a Cupones Listos</button>
+                </div>
+            `;
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        function importToCupones(local, visitant, league, odds1X2, overOdds, btts, localOver05, visitantOver05, top5) {
+            const newCupon = {
+                id: Date.now(),
+                local,
+                visitant,
+                league,
+                odds1X2: JSON.parse(odds1X2),
+                overOdds: JSON.parse(overOdds),
+                btts: JSON.parse(btts),
+                localOver05,
+                visitantOver05,
+                top5: JSON.parse(top5),
+                timestamp: new Date().toLocaleString('es-ES')
+            };
+            cupones.push(newCupon);
+            saveData();
+            alert('Partido agregado a cupones listos');
+        }
+
+        // ==================== LIGAS ====================
+        function renderLeaguesTab() {
+            const html = leaguesList.map(league => `
+                <div class="league-card">
+                    <h3 class="league-card-title">
+                        ${league}
+                        ${leagues[league]?.local ? '<span class="loaded-badge"> ✓</span>' : ''}
+                    </h3>
+                    <div class="league-section">
+                        <label>Tabla Local ${leagues[league]?.local ? '<span class="loaded-badge">✓</span>' : ''}</label>
+                        <textarea id="textarea-${league}-local" placeholder="Pega la tabla de soccerstats..."></textarea>
+                        <button class="button btn-primary" onclick="loadTable('${league}', true)">Cargar Local</button>
+                    </div>
+                    <div class="league-section">
+                        <label>Tabla Visitante ${leagues[league]?.visitant ? '<span class="loaded-badge">✓</span>' : ''}</label>
+                        <textarea id="textarea-${league}-visitant" placeholder="Pega la tabla de soccerstats..."></textarea>
+                        <button class="button btn-primary" onclick="loadTable('${league}', false)">Cargar Visitante</button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('leaguesGrid').innerHTML = html;
+        }
+
+        window.loadTable = function(leagueName, isLocal) {
+            const textarea = document.getElementById(`textarea-${leagueName}-${isLocal ? 'local' : 'visitant'}`);
+            if (!textarea.value.trim()) {
+                alert('Por favor pega los datos de la tabla');
+                return;
+            }
+
+            const lines = textarea.value.trim().split('\n');
+            const data = lines
+                .filter(line => line.trim())
+                .map(line => {
+                    const parts = line.trim().split(/\s+/);
+                    if (parts.length < 8) return null;
+                    return {
+                        name: parts[1],
+                        played: parseInt(parts[2]),
+                        goalsFor: parseInt(parts[6]),
+                        goalsAgainst: parseInt(parts[7])
+                    };
+                })
+                .filter(x => x !== null);
+
+            if (data.length === 0) {
+                alert('No se pudieron extraer datos');
+                return;
+            }
+
+            if (!leagues[leagueName]) leagues[leagueName] = {};
+            leagues[leagueName][isLocal ? 'local' : 'visitant'] = data;
+            textarea.value = '';
+            saveData();
+            updateTeamSelects();
+            renderLeaguesTab();
+            alert(`Tabla ${isLocal ? 'local' : 'visitante'} cargada`);
+        };
+
+        // ==================== CUPONES ====================
+        function renderCuponesTab() {
+            document.getElementById('cuponesCount').textContent = `(${cupones.length})`;
+            if (cupones.length === 0) {
+                document.getElementById('cuponesContainer').innerHTML = '<div class="empty-state"><p class="empty-state-text">No hay cupones listos</p></div>';
+                return;
+            }
+
+            const html = cupones.map(cupon => `
+                <div class="cupon-item">
+                    <div class="cupon-header">
+                        <div>
+                            <h3 class="cupon-title">${cupon.local} vs ${cupon.visitant}</h3>
+                            <p class="cupon-subtitle">${cupon.league} • ${cupon.timestamp}</p>
+                        </div>
+                        <button class="delete-btn" onclick="deleteCupon(${cupon.id})">✕</button>
+                    </div>
+                    <div class="cupon-badges">
+                        ${cupon.odds1X2.local >= 65 ? `<div class="badge badge-fulltime"><strong>FULLTIME</strong><br/>${cupon.local} ${cupon.odds1X2.local.toFixed(1)}%</div>` : ''}
+                        ${cupon.odds1X2.visitant >= 65 ? `<div class="badge badge-fulltime"><strong>FULLTIME</strong><br/>${cupon.visitant} ${cupon.odds1X2.visitant.toFixed(1)}%</div>` : ''}
+                        ${cupon.overOdds[1.5] >= 80 ? `<div class="badge badge-over"><strong>OVER 1.5</strong><br/>${cupon.overOdds[1.5].toFixed(1)}%</div>` : ''}
+                        ${cupon.overOdds[2.5] >= 65 ? `<div class="badge badge-over"><strong>OVER 2.5</strong><br/>${cupon.overOdds[2.5].toFixed(1)}%</div>` : ''}
+                        ${cupon.btts.yes >= 70 ? `<div class="badge badge-btts"><strong>BTTS Sí</strong><br/>${cupon.btts.yes.toFixed(1)}%</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('cuponesContainer').innerHTML = html;
+        }
+
+        window.deleteCupon = function(id) {
+            cupones = cupones.filter(c => c.id !== id);
+            saveData();
+            renderCuponesTab();
+        };
+
+        // ==================== FILTRO ====================
+        function renderFilterTab() {
+            const filterOptions = [
+                { id: null, label: 'Todos' },
+                { id: 'fulltime', label: 'FULLTIME ≥65%' },
+                { id: 'over15', label: 'OVER 1.5 ≥80%' },
+                { id: 'over25', label: 'OVER 2.5 ≥65%' },
+                { id: 'over35', label: 'OVER 3.5 ≥55%' },
+                { id: 'under35', label: 'UNDER 3.5 ≥80%' },
+                { id: 'btts', label: 'BTTS Sí ≥70%' },
+                { id: 'scores', label: 'Marcadores Exactos' },
+            ];
+
+            const btnHtml = filterOptions.map(f => `
+                <button class="button btn-secondary ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter(${f.id === null ? 'null' : `'${f.id}'`})">
+                    ${f.label}
+                </button>
+            `).join('');
+            document.getElementById('filterButtons').innerHTML = btnHtml;
+
+            let filtered = cupones;
+            if (activeFilter) {
+                filtered = cupones.filter(c => {
+                    switch (activeFilter) {
+                        case 'fulltime':
+                            return c.odds1X2.local >= 65 || c.odds1X2.visitant >= 65;
+                        case 'over15':
+                            return c.overOdds[1.5] >= 80;
+                        case 'over25':
+                            return c.overOdds[2.5] >= 65;
+                        case 'over35':
+                            return c.overOdds[3.5] >= 55;
+                        case 'under35':
+                            return (100 - c.overOdds[3.5]) >= 80;
+                        case 'btts':
+                            return c.btts.yes >= 70;
+                        case 'scores':
+                            return ['2-0', '0-2', '2-1', '1-2', '2-2', '3-1', '3-0', '1-3', '0-3'].includes(`${c.top5[0].local}-${c.top5[0].visitant}`);
+                        default:
+                            return true;
+                    }
+                });
+            }
+
+            if (filtered.length === 0) {
+                document.getElementById('filteredContainer').innerHTML = '<div class="empty-state"><p class="empty-state-text">No hay partidos que coincidan</p></div>';
+                return;
+            }
+
+            const html = filtered.map(c => `
+                <div class="cupon-item">
+                    <h3 class="cupon-title">${c.local} vs ${c.visitant}</h3>
+                    <p class="cupon-subtitle">${c.league}</p>
+                </div>
+            `).join('');
+            document.getElementById('filteredContainer').innerHTML = html;
+        }
+
+        window.setFilter = function(filter) {
+            activeFilter = filter;
+            renderFilterTab();
+        };
+
+        // ==================== LIMPIAR DATOS ====================
+        document.getElementById('clearDataBtn').addEventListener('click', () => {
+            if (confirm('¿Eliminar TODOS los datos?')) {
+                leagues = {};
+                cupones = [];
+                localStorage.clear();
+                updateTeamSelects();
+                renderLeaguesTab();
+                alert('Datos eliminados');
+            }
+        });
+
+        // ==================== INICIALIZACIÓN ====================
+        loadData();
+        updateTeamSelects();
+    </script>
+</body>
+</html>
